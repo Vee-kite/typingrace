@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Race Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #1a1a2e;
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        h1 {
+            font-family: 'Russo One', sans-serif;
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0,255,136,0.5);
+            letter-spacing: 2px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(0,255,136,0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(0,255,136,0.8),
+                             0 0 30px rgba(0,255,136,0.3);
+            }
+        }
+
+        .registration-container {
+            width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,255,136,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .registration-container input {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            padding: 15px;
+            width: 300px;
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .registration-container input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0,255,136,0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .game-container {
+            width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,255,136,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .race-track {
+            width: 100%;
+            height: 250px;
+            background: #0f0f1a;
+            position: relative;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 2px solid #00ff88;
+            box-shadow: inset 0 0 30px rgba(0,255,136,0.3);
+        }
+
+        .race-track::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    to right,
+                    transparent,
+                    transparent 50px,
+                    rgba(255,255,255,0.1) 50px,
+                    rgba(255,255,255,0.1) 100px
+                );
+            opacity: 0.3;
+        }
+
+        .car {
+            width: 80px;
+            height: 40px;
+            position: absolute;
+            left: 0;
+            transition: left 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 14px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 0 10px rgba(0,255,136,0.5));
+        }
+
+        .player-car {
+            top: 50px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path d="M95 25c0 5-4 10-10 10H15c-6 0-10-5-10-10l5-15c1-3 4-5 7-5h66c3 0 6 2 7 5l5 15z" fill="%2300ff88"/><circle cx="25" cy="30" r="8" fill="%23333"/><circle cx="75" cy="30" r="8" fill="%23333"/></svg>');
+        }
+
+        .opponent-car {
+            top: 160px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><path d="M95 25c0 5-4 10-10 10H15c-6 0-10-5-10-10l5-15c1-3 4-5 7-5h66c3 0 6 2 7 5l5 15z" fill="%234444ff"/><circle cx="25" cy="30" r="8" fill="%23333"/><circle cx="75" cy="30" r="8" fill="%23333"/></svg>');
+        }
+
+        .finish-line {
+            width: 10px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #fff 0px,
+                #fff 20px,
+                #000 20px,
+                #000 40px
+            );
+            position: absolute;
+            right: 20px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .word-display {
+            font-family: 'Russo One', sans-serif;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+            min-height: 48px;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0,255,136,0.5);
+        }
+
+        .input-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #typeInput {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            padding: 15px;
+            width: 400px;
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        #typeInput:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0,255,136,0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            font-size: 18px;
+            color: #00ff88;
+        }
+
+        .stats div {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00ff88, #00cc6f);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(0,255,136,0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,255,136,0.4);
+            background: linear-gradient(45deg, #00ff9d, #00e67d);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+    <h1>Typing Race</h1>
+    <div class="registration-container" id="registration">
+        <h2>Enter Your Name</h2>
+        <input type="text" id="playerName" placeholder="Enter your name..." maxlength="15">
+        <button onclick="registerPlayer()">Start Racing!</button>
+    </div>
+    <div class="game-container" style="display: none;">
+        <div class="race-track">
+            <div class="car player-car">Player</div>
+            <div class="car opponent-car">Opponent</div>
+            <div class="finish-line"></div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">
+            <input id="serverUrl" placeholder="ws://server:3000" style="padding:8px;border-radius:6px;border:1px solid #00ff88;background:transparent;color:#fff;width:300px;" value="ws://localhost:3000">
+            <input id="roomId" placeholder="room name (optional)" style="padding:8px;border-radius:6px;border:1px solid #00ff88;background:transparent;color:#fff;width:180px;">
+            <button id="connectBtn">Connect & Join</button>
+            <div id="connectionStatus" style="color:#fff;margin-left:10px;font-size:14px;">Not connected</div>
+        </div>
+        <div class="word-display" id="wordDisplay"></div>
+        <div class="input-area">
+            <input type="text" id="typeInput" placeholder="Type here..." autocomplete="off">
+        </div>
+        <div class="stats">
+            <div>WPM: <span id="wpm">0</span></div>
+            <div>Accuracy: <span id="accuracy">100</span>%</div>
+        </div>
+        <div class="controls">
+            <button onclick="startGame()">Start New Game</button>
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            "race", "speed", "fast", "car", "drive", "road", "track", "finish",
+            "winner", "quick", "swift", "pace", "zoom", "dash", "rush", "hurry",
+            "velocity", "rapid", "engine", "wheel", "gear", "pedal", "accelerate",
+            "brake", "steer", "turn", "route", "path", "journey", "distance"
+        ];
+
+        let currentWord = '';
+        let startTime;
+        let wordsTyped = 0;
+        let totalCharacters = 0;
+        let correctCharacters = 0;
+        let gameActive = false;
+        let playerName = '';
+
+        const wordDisplay = document.getElementById('wordDisplay');
+        const typeInput = document.getElementById('typeInput');
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+    const playerCar = document.querySelector('.player-car');
+    const opponentCar = document.querySelector('.opponent-car');
+    const registrationDiv = document.getElementById('registration');
+        const gameContainer = document.querySelector('.game-container');
+    const serverUrlInput = document.getElementById('serverUrl');
+    const connectBtn = document.getElementById('connectBtn');
+    const connectionStatus = document.getElementById('connectionStatus');
+
+    // Multiplayer socket and opponent state
+    let socket = null;
+    let opponent = { name: 'Opponent', progress: 0 };
+
+        function getRandomWord() {
+            return words[Math.floor(Math.random() * words.length)];
+        }
+
+        function updateWord() {
+            currentWord = getRandomWord();
+            wordDisplay.textContent = currentWord;
+        }
+
+        function calculateWPM() {
+            if (!startTime || !gameActive) return 0;
+            const timeElapsed = (Date.now() - startTime) / 1000 / 60;
+            return Math.round((wordsTyped / timeElapsed) || 0);
+        }
+
+        function calculateAccuracy() {
+            if (totalCharacters === 0) return 100;
+            return Math.round((correctCharacters / totalCharacters) * 100);
+        }
+
+        function updateStats() {
+            wpmDisplay.textContent = calculateWPM();
+            accuracyDisplay.textContent = calculateAccuracy();
+        }
+
+        function updateCarPosition(car, progress) {
+            const maxPosition = document.querySelector('.race-track').offsetWidth - car.offsetWidth - 30;
+            car.style.left = `${Math.min(progress * maxPosition, maxPosition)}px`;
+        }
+
+        function checkWin() {
+            const trackWidth = document.querySelector('.race-track').offsetWidth - playerCar.offsetWidth - 30;
+            const playerPosition = parseInt(playerCar.style.left) || 0;
+            
+            if (playerPosition >= trackWidth) {
+                gameActive = false;
+                alert(`Congratulations ${playerName}! You won! 🏆`);
+                resetGame();
+            }
+        }
+
+        function registerPlayer() {
+            const nameInput = document.getElementById('playerName');
+            const name = nameInput.value.trim();
+            
+            if (name === '') {
+                alert('Please enter your name!');
+                return;
+            }
+
+            playerName = name;
+            playerCar.textContent = playerName;
+            registrationDiv.style.display = 'none';
+            gameContainer.style.display = 'block';
+            resetGame();
+        }
+
+        function startGame() {
+            if (!playerName) {
+                alert('Please register your name first!');
+                return;
+            }
+            gameActive = true;
+            wordsTyped = 0;
+            totalCharacters = 0;
+            correctCharacters = 0;
+            startTime = Date.now();
+            updateWord();
+            typeInput.value = '';
+            typeInput.disabled = false;
+            typeInput.focus();
+            playerCar.style.left = '0';
+            opponentCar.style.left = '0';
+            updateStats();
+
+            // notify opponent that game started/reset progress
+            sendState();
+        }
+
+        function resetGame() {
+            gameActive = false;
+            typeInput.value = '';
+            typeInput.disabled = true;
+            wordDisplay.textContent = 'Press Start to begin!';
+            playerCar.style.left = '0';
+            opponentCar.style.left = '0';
+            updateStats();
+        }
+
+        typeInput.addEventListener('input', (e) => {
+            if (!gameActive) return;
+
+            const typed = e.target.value;
+            totalCharacters++;
+            
+            if (typed === currentWord) {
+                correctCharacters += typed.length;
+                wordsTyped++;
+                updateWord();
+                e.target.value = '';
+                
+                // Update player car position
+                const progress = wordsTyped / 10; // Win after 10 words
+                updateCarPosition(playerCar, progress);
+
+                // if no opponent connected, keep fake opponent behavior
+                if (!socket) {
+                    updateCarPosition(opponentCar, progress * 0.8);
+                }
+
+                // send updated progress to server/opponent
+                sendState();
+                
+                checkWin();
+            } else if (currentWord.startsWith(typed)) {
+                correctCharacters++;
+            }
+            
+            updateStats();
+        });
+
+        // Initialize game
+        resetGame();
+
+        // --- Multiplayer functions ---
+        function connectSocket(url) {
+            if (socket) socket.close();
+            try {
+                socket = new WebSocket(url);
+            } catch (err) {
+                console.error('WebSocket error', err);
+                connectionStatus.textContent = 'Invalid URL';
+                return;
+            }
+
+            socket.addEventListener('open', () => {
+                connectionStatus.textContent = 'Connected';
+                // join requested room (or global)
+                const room = (document.getElementById('roomId')||{}).value || 'global';
+                socket.send(JSON.stringify({ type: 'join', room }));
+                socket._joinedRoom = room;
+                // send our name/state immediately
+                sendState();
+            });
+
+            socket.addEventListener('message', (msg) => {
+                try {
+                    const data = JSON.parse(msg.data);
+                    if (data.type === 'state' && ((data.from && data.from !== socketId) || (data.id && data.id !== socketId))) {
+                        // opponent state
+                        opponent.name = data.name || opponent.name;
+                        opponent.progress = data.progress || 0;
+                        opponentCar.textContent = opponent.name;
+                        updateCarPosition(opponentCar, opponent.progress);
+                    } else if (data.type === 'id') {
+                        socketId = data.id;
+                    } else if (data.type === 'left') {
+                        // a player left; if it's our opponent, reset their state
+                        opponent = { name: 'Opponent', progress: 0 };
+                        opponentCar.textContent = opponent.name;
+                        updateCarPosition(opponentCar, 0);
+                    }
+                } catch (e) { console.error(e); }
+            });
+
+            socket.addEventListener('close', () => {
+                connectionStatus.textContent = 'Disconnected';
+                socket = null;
+            });
+
+            socket.addEventListener('error', (e) => {
+                console.error('Socket error', e);
+                connectionStatus.textContent = 'Error';
+            });
+        }
+
+        let socketId = null;
+        function sendState() {
+            if (!socket || socket.readyState !== WebSocket.OPEN) return;
+            const progress = wordsTyped / 10;
+            const payload = { type: 'state', id: socketId, name: playerName, progress };
+            socket.send(JSON.stringify(payload));
+        }
+
+        connectBtn.addEventListener('click', () => {
+            const url = serverUrlInput.value.trim();
+            if (!url) return alert('Enter server WebSocket URL');
+            connectSocket(url);
+        });
+    </script>
+</body>
+</html>
